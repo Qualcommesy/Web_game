@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NINJA QUEST — Cyber Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Styles/Style.css">
+</head>
+<body>
+<div id="app">
+ 
+  <!-- ══════════════════════════════════
+       СТАРТОВЫЙ ЭКРАН
+  ══════════════════════════════════════ -->
+  <div id="s-start" class="screen active">
+    <canvas id="start-bg"></canvas>
+    <div class="start-inner">
+      <div class="title-wrap">
+        <span class="game-title">NINJA QUEST</span>
+        <span class="game-sub">CYBER EDITION</span>
+      </div>
+ 
+      <div class="instr-box">
+        <div class="instr-title">КАК ИГРАТЬ</div>
+        <div class="instr-row" id="ir0"><span class="kbd">← → / A D</span><span>Передвижение ниндзя</span></div>
+        <div class="instr-row" id="ir1"><span class="kbd">↑ / W / Z</span><span>Прыжок</span></div>
+        <div class="instr-row" id="ir2"><span class="kbd">ПРОБЕЛ</span><span>Пауза / Возобновление</span></div>
+        <div class="instr-row" id="ir3"><span class="kbd">💎 КРИСТАЛЛ</span><span>Собирай кристаллы (+10 очков)</span></div>
+        <div class="instr-row" id="ir4"><span class="kbd">👾 ВРАГ</span><span>Прыгай на врага сверху (+50 очков)</span></div>
+      </div>
+ 
+      <div class="name-wrap">
+        <label class="name-label" for="inp-name">ВВЕДИТЕ ИМЯ ИГРОКА</label>
+        <input type="text" id="inp-name" placeholder="Ваш позывной…" maxlength="20" autocomplete="off" spellcheck="false">
+        <div class="name-err" id="name-err">Имя не может быть пустым!</div>
+        <button class="btn btn-main" id="btn-start" disabled>▶ НАЧАТЬ ИГРУ</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════════
+       ИГРОВОЙ ЭКРАН
+  ══════════════════════════════════════ -->
+  <div id="s-game" class="screen">
+    <!-- HUD (64px) -->
+    <div id="hud">
+      <!-- Левая часть: таймер + пауза -->
+      <div class="hud-group">
+        <span style="font-size:19px">⏱</span>
+        <span id="timer-val">02:00</span>
+        <button class="hbtn" id="btn-pause">⏸ ПАУЗА</button>
+      </div>
+      <!-- Центр: очки + жизни -->
+      <div class="hud-group" style="gap:18px">
+        <div class="hud-group">
+          <span class="hud-lbl">ОЧКИ:</span>
+          <span id="score-val">0</span>
+        </div>
+        <div id="lives-wrap">
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+        </div>
+      </div>
+      <!-- Правая часть: имя + звук + шрифт -->
+      <div class="hud-group">
+        <span id="hud-name">PLAYER</span>
+        <span id="test-badge" class="test-badge" style="display:none">ТЕСТ</span>
+        <button class="hbtn" id="btn-sound">🔊</button>
+        <button class="hbtn hbtn-font" id="btn-f-up">A+</button>
+        <button class="hbtn hbtn-font" id="btn-f-dn">A−</button>
+      </div>
+    </div>
+ 
+    <!-- Игровое поле (1024×704) -->
+    <canvas id="game-canvas" width="1024" height="704"></canvas>
+ 
+    <!-- Оверлей паузы -->
+    <div id="pause-over">
+      <div class="pause-txt">⏸ ПАУЗА</div>
+      <div class="pause-hint">Нажмите ПРОБЕЛ или кнопку ПАУЗА для продолжения</div>
+    </div>
+ 
+    <!-- Обратный отсчёт перед стартом -->
+    <div id="countdown-over">
+      <div id="countdown-num">3</div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════════
+       ЭКРАН ОКОНЧАНИЯ ИГРЫ
+  ══════════════════════════════════════ -->
+  <div id="s-end" class="screen">
+    <canvas id="end-bg"></canvas>
+    <div class="end-inner">
+      <h2 id="end-title">ИГРА ОКОНЧЕНА</h2>
+      <p id="end-score">Ваш результат: 0 очков</p>
+      <div id="lb-wrap">
+        <h3>🏆 ТАБЛИЦА РЕКОРДОВ</h3>
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Игрок</th><th>Очки</th></tr></thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-main" id="btn-again">▶ НАЧАТЬ ИГРУ</button>
+    </div>
+  </div>
+ 
+</div><!-- #app -->
+<script src="Scripts/Script.js"></script>
+</body>
+</html>

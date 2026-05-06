@@ -1,0 +1,488 @@
+
+    /* ===================================================
+       NINJA QUEST — CSS
+       1024×768 браузерная игра-платформер
+       =================================================== */
+    :root {
+      --bg:      #080818;
+      --cyan:    #00f5ff;
+      --magenta: #ff006e;
+      --yellow:  #ffd60a;
+      --green:   #39ff14;
+      --text:    #d0d8e8;
+      --fp:      'Press Start 2P', monospace;
+      --fv:      'VT323', monospace;
+      --fs:      16px;   /* управляется кнопками A+/A− */
+    }
+ 
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+ 
+    body {
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: var(--fp);
+      overflow: hidden;
+    }
+ 
+    /* ── Обёртка всей игры 1024×768 ─────────────────── */
+    #app {
+      width: 1024px;
+      height: 768px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+    }
+ 
+    /* ── Экраны ──────────────────────────────────────── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 1024px;
+      height: 768px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(60px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(0);
+    }
+    .screen.leaving {
+      opacity: 0;
+      transform: translateX(-60px);
+      pointer-events: none;
+    }
+ 
+    /* ===================================================
+       СТАРТОВЫЙ ЭКРАН
+       =================================================== */
+    #s-start { background: var(--bg); gap: 0; }
+ 
+    #start-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+ 
+    .start-inner {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+ 
+    /* Заголовок */
+    .title-wrap { text-align: center; }
+ 
+    .game-title {
+      font-size: 52px;
+      color: var(--cyan);
+      letter-spacing: 6px;
+      text-shadow: 0 0 18px var(--cyan), 0 0 40px var(--cyan);
+      animation: titleFloat 3s ease-in-out infinite, titleGlow 2s ease-in-out infinite alternate;
+      display: block;
+    }
+    .game-sub {
+      font-family: var(--fv);
+      font-size: 30px;
+      color: var(--magenta);
+      letter-spacing: 8px;
+      text-shadow: 0 0 10px var(--magenta);
+      animation: subPulse 1.8s ease-in-out infinite;
+      display: block;
+      margin-top: -4px;
+    }
+ 
+    @keyframes titleFloat {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    @keyframes titleGlow {
+      from { text-shadow: 0 0 18px var(--cyan),0 0 40px var(--cyan); }
+      to   { text-shadow: 0 0 30px var(--cyan),0 0 70px var(--cyan),0 0 100px rgba(0,245,255,.4); }
+    }
+    @keyframes subPulse {
+      0%,100% { opacity:1; }
+      50%     { opacity:.5; }
+    }
+ 
+    /* Инструкции */
+    .instr-box {
+      background: rgba(0,245,255,.05);
+      border: 1px solid rgba(0,245,255,.25);
+      border-radius: 10px;
+      padding: 18px 28px;
+      width: 600px;
+    }
+    .instr-title {
+      font-size: 11px;
+      color: var(--yellow);
+      text-align: center;
+      margin-bottom: 14px;
+      letter-spacing: 3px;
+    }
+    .instr-row {
+      font-family: var(--fv);
+      font-size: 22px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      opacity: 0;
+      transform: translateX(-18px);
+      transition: opacity .4s ease, transform .4s ease;
+    }
+    .instr-row.vis { opacity:1; transform:translateX(0); }
+    .kbd {
+      background: var(--cyan);
+      color: #000;
+      font-family: var(--fp);
+      font-size: 8px;
+      padding: 4px 7px;
+      border-radius: 4px;
+      min-width: 86px;
+      text-align: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+ 
+    /* Форма имени */
+    .name-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .name-label {
+      font-size: 9px;
+      color: rgba(255,255,255,.5);
+      letter-spacing: 2px;
+    }
+    #inp-name {
+      background: rgba(0,245,255,.07);
+      border: 2px solid rgba(0,245,255,.35);
+      border-radius: 7px;
+      color: var(--cyan);
+      font-family: var(--fp);
+      font-size: 14px;
+      padding: 12px 22px;
+      width: 360px;
+      text-align: center;
+      outline: none;
+      letter-spacing: 3px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    #inp-name:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0,245,255,.3);
+    }
+    #inp-name::placeholder { color: rgba(0,245,255,.25); font-size: 11px; letter-spacing: 0; }
+    .name-err {
+      font-family: var(--fv);
+      font-size: 20px;
+      color: var(--magenta);
+      min-height: 22px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .name-err.vis { opacity: 1; }
+ 
+    /* ===================================================
+       ОБЩИЕ КНОПКИ
+       =================================================== */
+    .btn {
+      font-family: var(--fp);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      transition: filter .12s, transform .1s, box-shadow .12s;
+    }
+    .btn:not(:disabled):hover  { filter: brightness(1.25); }
+    .btn:not(:disabled):active { transform: scale(.95) translateY(2px); }
+    .btn:not(:disabled):active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,.18);
+      border-radius: inherit;
+      animation: ripple .3s ease-out;
+    }
+    @keyframes ripple {
+      from { opacity:1; transform:scale(.7); }
+      to   { opacity:0; transform:scale(1.3); }
+    }
+ 
+    .btn-main {
+      background: linear-gradient(135deg, var(--cyan), #0088ff);
+      color: #000;
+      font-size: 12px;
+      padding: 14px 36px;
+      border-radius: 7px;
+      box-shadow: 0 5px 0 #003355, 0 0 22px rgba(0,245,255,.35);
+      letter-spacing: 2px;
+    }
+    .btn-main:not(:disabled):hover {
+      box-shadow: 0 5px 0 #003355, 0 0 36px rgba(0,245,255,.55);
+    }
+    .btn-main:disabled {
+      opacity: .3;
+      cursor: not-allowed;
+      filter: grayscale(1);
+    }
+ 
+    /* ===================================================
+       ИГРОВОЙ ЭКРАН
+       =================================================== */
+    #s-game {
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 0;
+    }
+ 
+    /* HUD */
+    #hud {
+      width: 1024px;
+      height: 64px;
+      background: linear-gradient(180deg, #0c0c28 0%, rgba(8,8,24,.92) 100%);
+      border-bottom: 2px solid rgba(0,245,255,.28);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+ 
+    .hud-group { display: flex; align-items: center; gap: 9px; }
+ 
+    #timer-val {
+      font-size: 22px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan);
+      letter-spacing: 2px;
+      min-width: 76px;
+      transition: color .3s, text-shadow .3s;
+    }
+    #timer-val.urgent {
+      color: var(--magenta);
+      text-shadow: 0 0 12px var(--magenta);
+      animation: timerPulse .5s ease-in-out infinite;
+    }
+    @keyframes timerPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+ 
+    .hbtn {
+      font-family: var(--fp);
+      font-size: 8px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1.5px solid;
+      background: transparent;
+      transition: background .15s, transform .1s;
+      letter-spacing: 0;
+    }
+    .hbtn:active { transform: scale(.93); }
+ 
+    #btn-pause { color: var(--yellow); border-color: var(--yellow); }
+    #btn-pause:hover { background: rgba(255,214,10,.12); }
+ 
+    #btn-sound { color: var(--green); border-color: var(--green); font-size: 15px; }
+    #btn-sound:hover { background: rgba(57,255,20,.1); }
+    #btn-sound.muted { color: #555; border-color: #555; }
+ 
+    .hbtn-font {
+      font-family: var(--fv) !important;
+      font-size: 20px !important;
+      padding: 3px 8px !important;
+      color: var(--text);
+      border-color: rgba(255,255,255,.28);
+    }
+    .hbtn-font:hover { background: rgba(255,255,255,.08); }
+ 
+    #score-val {
+      font-size: 18px;
+      color: var(--yellow);
+      text-shadow: 0 0 8px var(--yellow);
+      transition: transform .15s;
+    }
+    .hud-lbl {
+      font-family: var(--fv);
+      font-size: 20px;
+      color: rgba(255,255,255,.4);
+    }
+ 
+    #lives-wrap { display: flex; gap: 3px; }
+    .heart { font-size: 18px; transition: transform .3s, opacity .3s; }
+    .heart.lost { opacity: .18; transform: scale(.65); }
+ 
+    #hud-name {
+      font-size: 9px;
+      color: var(--text);
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .test-badge {
+      background: var(--magenta);
+      color: #fff;
+      font-size: 7px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      animation: badgePulse 1s ease-in-out infinite;
+    }
+    @keyframes badgePulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+ 
+    /* Canvas */
+    #game-canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+ 
+    /* Пауза */
+    #pause-over {
+      position: absolute;
+      top: 64px; left: 0;
+      width: 1024px;
+      height: 704px;
+      background: rgba(0,0,0,.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    #pause-over.vis { opacity:1; pointer-events:all; }
+    .pause-txt {
+      font-size: 52px;
+      color: var(--cyan);
+      text-shadow: 0 0 28px var(--cyan);
+      animation: pauseGlow 1.5s ease-in-out infinite alternate;
+    }
+    .pause-hint {
+      font-family: var(--fv);
+      font-size: 26px;
+      color: var(--text);
+      margin-top: 14px;
+      opacity: .55;
+    }
+    @keyframes pauseGlow {
+      from { text-shadow: 0 0 20px var(--cyan); }
+      to   { text-shadow: 0 0 55px var(--cyan), 0 0 90px rgba(0,245,255,.45); }
+    }
+ 
+    /* Обратный отсчёт перед игрой */
+    #countdown-over {
+      position: absolute;
+      top: 64px; left: 0;
+      width: 1024px;
+      height: 704px;
+      background: rgba(0,0,0,.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    #countdown-over.vis { opacity:1; pointer-events:all; }
+    #countdown-num {
+      font-size: 120px;
+      color: var(--yellow);
+      text-shadow: 0 0 40px var(--yellow);
+      animation: numPop .6s ease-out;
+    }
+    @keyframes numPop {
+      from { transform: scale(2.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+ 
+    /* ===================================================
+       ЭКРАН ОКОНЧАНИЯ
+       =================================================== */
+    #s-end { background: var(--bg); gap: 16px; }
+ 
+    #end-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+    }
+    .end-inner {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    #end-title {
+      font-size: 34px;
+      color: var(--magenta);
+      text-shadow: 0 0 22px var(--magenta);
+      animation: endPop .7s ease-out;
+    }
+    @keyframes endPop {
+      from { transform: scale(.4); opacity:0; }
+      to   { transform: scale(1);  opacity:1; }
+    }
+    #end-score {
+      font-family: var(--fv);
+      font-size: 28px;
+      color: var(--yellow);
+      text-shadow: 0 0 10px var(--yellow);
+    }
+ 
+    #lb-wrap {
+      background: rgba(0,245,255,.04);
+      border: 1px solid rgba(0,245,255,.2);
+      border-radius: 10px;
+      padding: 14px 20px;
+      width: 540px;
+    }
+    #lb-wrap h3 {
+      font-size: 10px;
+      color: var(--cyan);
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+    .lb-table { width:100%; border-collapse:collapse; font-family:var(--fv); font-size:22px; }
+    .lb-table th {
+      font-family: var(--fp);
+      font-size: 8px;
+      color: rgba(0,245,255,.45);
+      padding: 4px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0,245,255,.12);
+    }
+    .lb-table td {
+      color: var(--text);
+      padding: 5px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .lb-table tr.me td { color: var(--yellow); }
+    .lb-table tr.r1 td:first-child { color: gold; }
+    .lb-table tr.r2 td:first-child { color: silver; }
+    .lb-table tr.r3 td:first-child { color: #cd7f32; }
+    .lb-sep td { border: none; padding: 2px 0; }
+    .lb-sep hr { border: none; border-top: 1px dashed rgba(255,255,255,.12); }
